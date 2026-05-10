@@ -91,14 +91,18 @@ function AnimatedRoutes() {
   );
 }
 
+import { LanguageProvider } from './contexts/LanguageContext';
+
 export default function App() {
   return (
-    <Router>
-      <SmoothScroll />
-      <div className="noise-overlay"></div>
-      <div className="flex flex-col min-h-screen relative z-10 selection:bg-[#B8905B] selection:text-white">
-        <AnimatedRoutes />
-      </div>
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <SmoothScroll />
+        <div className="noise-overlay"></div>
+        <div className="flex flex-col min-h-screen relative z-10 selection:bg-[#B8905B] selection:text-white">
+          <AnimatedRoutes />
+        </div>
+      </Router>
+    </LanguageProvider>
   );
 }

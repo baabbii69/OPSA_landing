@@ -1,22 +1,24 @@
 import { ArrowRight, History, Users2, Target, ShieldCheck, Sparkles, BookOpen } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
-
-const coreValues = [
-  { icon: <Target className="w-8 h-8" />, title: "Precision", desc: "Meticulous attention to academic guidelines and rigorous administrative accountability. We leave no stone unturned in the pursuit of perfection." },
-  { icon: <ShieldCheck className="w-8 h-8" />, title: "Integrity", desc: "Transparent operations and uncompromising ethical standards. Our foundation is built on trust and absolute honesty in all our endeavors." },
-  { icon: <BookOpen className="w-8 h-8" />, title: "Pedagogy", desc: "Continuous innovation in teaching methodologies and curriculum deployment. We architect the models that redefine the educational landscape." },
-  { icon: <Sparkles className="w-8 h-8" />, title: "Excellence", desc: "A relentless pursuit of the highest quality outcome generation. We demand greatness not just from our students, but from our institutions." }
-];
+import { useLanguage } from '../contexts/LanguageContext';
 
 function CorePrinciples() {
   const [hoverIndex, setHoverIndex] = useState<number | null>(0);
+  const { t } = useLanguage();
+
+  const coreValues = [
+    { icon: <Target className="w-8 h-8" />, title: t('about.principles.precision.title'), desc: t('about.principles.precision.desc') },
+    { icon: <ShieldCheck className="w-8 h-8" />, title: t('about.principles.integrity.title'), desc: t('about.principles.integrity.desc') },
+    { icon: <BookOpen className="w-8 h-8" />, title: t('about.principles.pedagogy.title'), desc: t('about.principles.pedagogy.desc') },
+    { icon: <Sparkles className="w-8 h-8" />, title: t('about.principles.excellence.title'), desc: t('about.principles.excellence.desc') }
+  ];
 
   return (
     <div className="mb-32">
       <div className="text-center mb-16">
-        <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-4">Core Principles</h3>
-        <h2 className="font-serif text-4xl md:text-6xl font-light italic">The OPSA Standard</h2>
+        <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-4">{t('about.principles.title')}</h3>
+        <h2 className="font-serif text-4xl md:text-6xl font-light italic">{t('about.principles.subtitle')}</h2>
       </div>
       
       <div className="flex flex-col md:flex-row h-auto md:h-[500px] gap-4 w-full">
@@ -28,7 +30,9 @@ function CorePrinciples() {
               onHoverStart={() => setHoverIndex(i)}
               onClick={() => setHoverIndex(i)}
               layout
-              className={`relative overflow-hidden rounded-sm flex flex-col justify-end p-8 transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] cursor-pointer group ${isActive ? 'md:flex-[2.5] bg-[#0a0a0a] text-[#f5f2ed]' : 'md:flex-1 bg-white text-[#0a0a0a] border border-[#0a0a0a]/10'}`}
+              animate={{ flex: isActive ? 2.5 : 1 }}
+              transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+              className={`relative overflow-hidden rounded-sm flex flex-col justify-end p-8 cursor-pointer group ${isActive ? 'bg-[#0a0a0a] text-[#f5f2ed]' : 'bg-white text-[#0a0a0a] border border-[#0a0a0a]/10'}`}
             >
               {/* Dynamic Animated Background for Active State */}
               <AnimatePresence>
@@ -58,28 +62,41 @@ function CorePrinciples() {
 
               <div className="relative z-10 flex flex-col h-full justify-end">
                 <motion.div 
-                  layout="position"
-                  className={`flex flex-col gap-6 ${isActive ? 'items-start' : 'items-center md:items-start'}`}
+                  layout
+                  transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+                  className={`flex flex-col gap-4 md:gap-6 ${isActive ? 'items-start' : 'items-center'}`}
                 >
                   <motion.div 
-                    layout="position"
-                    className={`w-12 h-12 flex items-center justify-center transition-colors duration-500 ${isActive ? 'text-[#B8905B]' : 'text-[#0a0a0a]/50 group-hover:text-[#B8905B]'}`}
+                    layout
+                    transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+                    className={`flex items-center justify-center transition-colors duration-500 ${isActive ? 'w-12 h-12 text-[#B8905B]' : 'w-10 h-10 text-[#0a0a0a]/50 group-hover:text-[#B8905B]'}`}
                   >
                     {value.icon}
                   </motion.div>
                   <motion.h4 
-                    layout="position"
-                    className={`font-serif leading-tight transition-all duration-500 ${isActive ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl text-center md:text-left md:[writing-mode:vertical-rl] md:rotate-180 md:mx-auto'}`}
+                    layout
+                    transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+                    className={`font-serif leading-tight whitespace-nowrap m-0 ${isActive ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}`}
                   >
                     {value.title}
                   </motion.h4>
                 </motion.div>
                 
-                <div className={`overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] ${isActive ? 'max-h-48 mt-6 opacity-100' : 'max-h-0 mt-0 opacity-0'}`}>
-                  <p className="text-[#f5f2ed]/80 font-medium leading-relaxed md:text-lg">
+                <motion.div 
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: isActive ? 1 : 0, height: isActive ? 'auto' : 0 }}
+                  transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+                  className="overflow-hidden"
+                >
+                  <motion.p 
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: isActive ? 0 : 20, opacity: isActive ? 1 : 0 }}
+                    transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+                    className="text-[#f5f2ed]/80 font-medium leading-relaxed md:text-lg mt-6"
+                  >
                     {value.desc}
-                  </p>
-                </div>
+                  </motion.p>
+                </motion.div>
               </div>
             </motion.div>
           );
@@ -90,6 +107,7 @@ function CorePrinciples() {
 }
 
 export default function About() {
+  const { t } = useLanguage();
   return (
     <div className="bg-[#f5f2ed] min-h-screen pt-32 pb-20 text-[#0a0a0a]">
       <div className="max-w-[1400px] mx-auto px-6 xl:px-12">
@@ -102,11 +120,11 @@ export default function About() {
             transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
           >
             <h1 className="font-serif text-6xl md:text-8xl lg:text-[110px] leading-[0.85] tracking-tight text-[#0a0a0a] mb-8">
-              Our <span className="italic text-[#B8905B] font-light">Origins.</span>
+              {t('about.title1')} <span className="italic text-[#B8905B] font-light">{t('about.title2')}</span>
             </h1>
             <div className="w-[1px] h-24 bg-[#0a0a0a]/20 mx-auto my-12"></div>
             <p className="text-[#2c2c2c] text-xl md:text-2xl font-light leading-relaxed max-w-3xl mx-auto font-serif">
-              Founded with an uncompromising vision to unite, support, and elevate private education in the region, the Oromia Private School Association is the definitive voice for educational excellence.
+              {t('about.desc')}
             </p>
           </motion.div>
         </div>
@@ -114,22 +132,22 @@ export default function About() {
         {/* Mission & Vision - Split Grid */}
         <div className="grid md:grid-cols-2 gap-x-12 gap-y-16 mb-32 border-t border-[#0a0a0a]/10 pt-16">
           <div className="pt-8">
-            <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">The Mission</h3>
+            <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">{t('about.mission.title')}</h3>
             <h2 className="text-4xl md:text-5xl font-serif font-light leading-tight mb-8">
-              Empowering institutions through robust leadership and shared architectural resources.
+              {t('about.mission.desc')}
             </h2>
             <p className="text-[#2c2c2c] font-medium leading-relaxed max-w-md">
-              We ensure every institution can provide high-quality, inclusive, and forward-thinking education to their students by removing systemic friction.
+              {t('about.mission.text')}
             </p>
           </div>
 
           <div className="pt-8 md:border-l md:border-[#0a0a0a]/10 md:pl-12">
-            <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">The Vision</h3>
+            <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">{t('about.vision.title')}</h3>
             <h2 className="text-4xl md:text-5xl font-serif font-light leading-tight mb-8">
-              The premier syndicate driving sustainable innovation.
+              {t('about.vision.desc')}
             </h2>
             <p className="text-[#2c2c2c] font-medium leading-relaxed max-w-md">
-              To be the association that sets the benchmark in the private education sector across Oromia and beyond, demanding nothing short of perfection.
+              {t('about.vision.text')}
             </p>
           </div>
         </div>
@@ -147,18 +165,18 @@ export default function About() {
               transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
               className="md:w-1/3"
             >
-              <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">Timeline</h3>
+              <h3 className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#666666] mb-8">{t('about.timeline.title')}</h3>
               <h2 className="text-4xl md:text-6xl font-serif font-light leading-tight mb-8">
-                A Decade of <br/><span className="italic text-[#B8905B]">Evolution.</span>
+                {t('about.timeline.subtitle1')} <br/><span className="italic text-[#B8905B]">{t('about.timeline.subtitle2')}</span>
               </h2>
             </motion.div>
             
             <div className="md:w-2/3 space-y-12 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[#0a0a0a]/10 before:to-transparent">
               {[
-                { year: "2014", title: "The Inception", desc: "Founded by 15 leading private institutions with a shared vision of standardizing educational quality in Oromia." },
-                { year: "2018", title: "Regional Expansion", desc: "Expanded footprint to cover 8 major regional zones, bringing membership to over 100 schools." },
-                { year: "2022", title: "Government Integration", desc: "Officially recognized by the Education Bureau as the central liaison for all private academic policy making." },
-                { year: "2026", title: "Digital Transformation", desc: "Launch of the MMIS Gateway, fully digitizing resource deployment and administration for 240+ institutions." }
+                { year: t('about.timeline.1.year'), title: t('about.timeline.1.title'), desc: t('about.timeline.1.desc') },
+                { year: t('about.timeline.2.year'), title: t('about.timeline.2.title'), desc: t('about.timeline.2.desc') },
+                { year: t('about.timeline.3.year'), title: t('about.timeline.3.title'), desc: t('about.timeline.3.desc') },
+                { year: t('about.timeline.4.year'), title: t('about.timeline.4.title'), desc: t('about.timeline.4.desc') }
               ].map((milestone, i) => (
                 <motion.div 
                   key={i} 
@@ -192,14 +210,14 @@ export default function About() {
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
             >
-              <History size={24} className="text-[#B8905B] mb-8" />
-              <h3 className="text-5xl font-serif font-light mb-8 italic">Administrative Core</h3>
+               <History size={24} className="text-[#B8905B] mb-8" />
+              <h3 className="text-5xl font-serif font-light mb-8 italic">{t('about.leadership.title')}</h3>
               <p className="text-[#f5f2ed]/60 font-medium leading-relaxed mb-8 text-lg">
-                Our executive board consists of seasoned educators, policymakers, and administrators dedicated to rigorous institutional oversight.
+                {t('about.leadership.desc')}
               </p>
               <div className="w-12 h-[1px] bg-[#B8905B] mb-8"></div>
               <p className="text-[#f5f2ed]/60 font-medium leading-relaxed text-lg">
-                Together, they direct the strategic initiatives that define OPSA's influence on the national educational framework.
+                {t('about.leadership.desc2')}
               </p>
             </motion.div>
             
@@ -213,12 +231,12 @@ export default function About() {
               }}
             >
               <Users2 size={24} className="text-[#B8905B] mb-8" />
-              <h3 className="text-5xl font-serif font-light mb-12 italic">Executive Leaders</h3>
+              <h3 className="text-5xl font-serif font-light mb-12 italic">{t('about.executive.title')}</h3>
               <ul className="space-y-10">
                 {[
-                  { name: "Temesgen Alemu", role: "President", img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200&h=200" },
-                  { name: "Amina Hassan", role: "Vice President", img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200&h=200" },
-                  { name: "Zelalem Weldesenbet", role: "Sr. Project Manager", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200&h=200" }
+                  { name: "Temesgen Alemu", role: t('about.executive.president'), img: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200&h=200" },
+                  { name: "Amina Hassan", role: t('about.executive.vp'), img: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200&h=200" },
+                  { name: "Zelalem Weldesenbet", role: t('about.executive.manager'), img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200&h=200" }
                 ].map((leader, i) => (
                   <motion.li 
                     key={i} 

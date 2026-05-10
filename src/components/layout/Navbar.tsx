@@ -1,12 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, Globe } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useLanguage, Language } from '../../contexts/LanguageContext';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
   const location = useLocation();
+  const { language, setLanguage, t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,13 +20,19 @@ export default function Navbar() {
   }, []);
 
   const links = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Membership', path: '/membership' },
-    { name: 'Contact', path: '/contact' },
+    { name: t('nav.home'), path: '/' },
+    { name: t('nav.about'), path: '/about' },
+    { name: t('nav.membership'), path: '/membership' },
+    { name: t('nav.contact'), path: '/contact' },
   ];
 
   const isDarkHero = location.pathname === '/' && (!scrolled);
+
+  const languages: { code: Language; label: string }[] = [
+    { code: 'en', label: 'Eng' },
+    { code: 'am', label: 'አማ' },
+    { code: 'om', label: 'Oro' }
+  ];
 
   return (
     <>
@@ -59,7 +68,7 @@ export default function Navbar() {
             <div className="flex items-center gap-8">
               {links.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
                   className="group relative py-2"
                 >
@@ -77,14 +86,57 @@ export default function Navbar() {
               ))}
             </div>
             
-            <div className="w-[1px] h-4 bg-[#0a0a0a]/20"></div>
+            <div className={`w-[1px] h-4 ${isDarkHero ? 'bg-white/20' : 'bg-[#0a0a0a]/20'}`}></div>
+
+            {/* Language Switcher */}
+            <div className="relative" onMouseLeave={() => setShowLangMenu(false)}>
+              <div className="pb-4 -mb-4">
+                <button 
+                  onMouseEnter={() => setShowLangMenu(true)}
+                  className={`flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] font-semibold transition-colors duration-500 ${isDarkHero ? 'text-[#f5f2ed]' : 'text-[#0a0a0a]'}`}
+                >
+                  <Globe size={14} />
+                  {languages.find(l => l.code === language)?.label}
+                </button>
+              </div>
+              
+              <AnimatePresence>
+                {showLangMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute top-full right-0 pt-4"
+                  >
+                    <div className="py-2 min-w-[120px] bg-white border border-[#0a0a0a]/10 shadow-xl">
+                      {languages.map((lang) => (
+                        <button
+                          key={lang.code}
+                          onClick={() => {
+                            setLanguage(lang.code);
+                            setShowLangMenu(false);
+                          }}
+                          className={`w-full text-left px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-[#f5f2ed] hover:text-[#B8905B] ${
+                            language === lang.code ? 'text-[#B8905B]' : 'text-[#0a0a0a]'
+                          }`}
+                        >
+                          {t(`lang.${lang.code}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            
+            <div className={`w-[1px] h-4 ${isDarkHero ? 'bg-white/20' : 'bg-[#0a0a0a]/20'}`}></div>
             
             <Link
               to="/login"
               className="group flex items-center gap-3"
             >
               <span className={`text-[11px] uppercase tracking-[0.15em] font-semibold transition-colors duration-500 ${isDarkHero ? 'text-[#f5f2ed]' : 'text-[#0a0a0a]'}`}>
-                Member Login
+                {t('nav.login')}
               </span>
               <div className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-500 ${
                 isDarkHero 
@@ -131,13 +183,37 @@ export default function Navbar() {
                 <X size={20} className="font-light" />
               </button>
             </div>
+            
             <div className="flex flex-col gap-8">
+              {/* Mobile Language Switcher */}
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
+                className="flex gap-4 mb-4"
+              >
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setLanguage(lang.code);
+                      setIsOpen(false);
+                    }}
+                    className={`text-xs font-bold uppercase tracking-widest pb-1 border-b-2 transition-colors ${
+                      language === lang.code ? 'border-[#B8905B] text-[#0a0a0a]' : 'border-transparent text-[#666666]'
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
+              </motion.div>
+
               {links.map((link, i) => (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1, duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
-                  key={link.name}
+                  transition={{ delay: 0.1 + (i * 0.1), duration: 0.7, ease: [0.19, 1, 0.22, 1] }}
+                  key={link.path}
                 >
                   <Link
                     to={link.path}
@@ -152,7 +228,7 @@ export default function Navbar() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
+                transition={{ delay: 0.6 }}
                 className="mt-8 pt-8 border-t border-[#0a0a0a]/10"
               >
                 <Link
@@ -163,7 +239,7 @@ export default function Navbar() {
                   <div className="w-10 h-10 rounded-full border border-[#0a0a0a] flex items-center justify-center">
                     <ArrowRight size={16} />
                   </div>
-                  Member Login Center
+                  {t('nav.login')}
                 </Link>
               </motion.div>
             </div>
